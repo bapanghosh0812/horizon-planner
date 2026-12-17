@@ -1,0 +1,15 @@
+{
+  "name": "horizon-planner-ai",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250601.0",
+    "typescript": "^5.6.3",
+    "wrangler": "^4.20.0"
+  }
+}

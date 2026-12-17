@@ -3,8 +3,13 @@
 package com.bapanghosh.horizonplanner.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings as AndroidSettings
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.bapanghosh.horizonplanner.reminders.Reminders
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -149,6 +154,7 @@ fun HomeScreen(vm: PlannerViewModel, onSettings: () -> Unit) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             HorizonTiles(groups, tab) { tab = it }
+            ExactAlarmHint(needed = tasks.any { !it.isDone && it.minute != null && it.remindBefore >= 0 })
             when (tab) {
                 Horizon.TODAY -> TodayPane(groups.getValue(Horizon.TODAY), now, onToggle, onEdit, onDelete)
                 Horizon.MONTH -> MonthPane(
@@ -206,6 +212,40 @@ private fun AskForNotifications(settings: Settings, vm: PlannerViewModel) {
     LaunchedEffect(Unit) {
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (granted) vm.updateSettings { setAskedNotifications() } else launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+}
+
+/** Android 14+ holds exact alarms back until the user allows them: ask once there are timed tasks. */
+@Composable
+private fun ExactAlarmHint(needed: Boolean) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !needed) return
+    val context = LocalContext.current
+    var exact by remember { mutableStateOf(Reminders.canExact(context)) }
+    LifecycleResumeEffect(Unit) {
+        exact = Reminders.canExact(context)
+        onPauseOrDispose { }
+    }
+    if (exact) return
+    Surface(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Reminders may come a few minutes late. Allow exact alarms to get them on the minute.",
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            TextButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        Intent(AndroidSettings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            }) { Text("Allow") }
+        }
     }
 }
 

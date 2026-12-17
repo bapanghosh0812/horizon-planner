@@ -1,0 +1,14 @@
+name = "horizon-planner-ai"
+main = "src/index.ts"
+compatibility_date = "2025-06-01"
+
+[vars]
+DAILY_LIMIT = "40"
+# MODEL = "claude-haiku-5-5"
+
+# A fair daily limit per phone. Create the store once with:
+#   npx wrangler kv namespace create RATE
+# then paste the id it prints below and remove the # signs.
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "PASTE_THE_ID_HERE"

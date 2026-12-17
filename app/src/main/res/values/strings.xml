@@ -3,4 +3,8 @@
     <string name="share_label">Add to Horizon</string>
     <string name="widget_name">Horizon · Today</string>
     <string name="widget_description">Today\'s tasks, this week\'s dates and quick add</string>
+    <string name="shortcut_add">Add task</string>
+    <string name="shortcut_add_long">Add a task</string>
+    <string name="shortcut_today">Today</string>
+    <string name="shortcut_today_long">Today\'s tasks</string>
 </resources>

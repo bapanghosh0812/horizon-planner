@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon: quick add, or today's list in the half-screen sheet. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_add"
+        android:shortcutId="add_task"
+        android:shortcutLongLabel="@string/shortcut_add_long"
+        android:shortcutShortLabel="@string/shortcut_add">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="horizon://add"
+            android:targetClass="com.bapanghosh.horizonplanner.PopupActivity"
+            android:targetPackage="com.bapanghosh.horizonplanner" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_today"
+        android:shortcutId="today"
+        android:shortcutLongLabel="@string/shortcut_today_long"
+        android:shortcutShortLabel="@string/shortcut_today">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="horizon://day"
+            android:targetClass="com.bapanghosh.horizonplanner.PopupActivity"
+            android:targetPackage="com.bapanghosh.horizonplanner" />
+    </shortcut>
+</shortcuts>
