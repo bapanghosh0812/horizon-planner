@@ -103,6 +103,7 @@ fun HomeScreen(vm: PlannerViewModel, onSettings: () -> Unit) {
     var adding by remember { mutableStateOf<AddRequest?>(null) }
     var editing by remember { mutableStateOf<Task?>(null) }
     var planning by remember { mutableStateOf(false) }
+    var dayOpen by remember { mutableStateOf<LocalDate?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val groups = remember(tasks, now) { Horizons.group(tasks, now) }
@@ -161,6 +162,7 @@ fun HomeScreen(vm: PlannerViewModel, onSettings: () -> Unit) {
                     tasks = tasks, now = now, month = month, selected = selected,
                     onMonth = { monthText = it.toString() },
                     onSelect = { selectedDay = it.toEpochDay() },
+                    onOpenDay = { dayOpen = it },
                     onAdd = { adding = AddRequest(it, Scope.DAY) },
                     onToggle = onToggle, onEdit = onEdit, onDelete = onDelete,
                 )
@@ -199,6 +201,7 @@ fun HomeScreen(vm: PlannerViewModel, onSettings: () -> Unit) {
         )
     }
     if (planning) PlanSheet(groups.getValue(tab), tab, now, settings.ai) { planning = false }
+    dayOpen?.let { d -> DaySheet(vm, d, settings) { dayOpen = null } }
 }
 
 /** On Android 13+ the app asks once to show reminders. */
@@ -351,6 +354,7 @@ private fun MonthPane(
     selected: LocalDate,
     onMonth: (YearMonth) -> Unit,
     onSelect: (LocalDate) -> Unit,
+    onOpenDay: (LocalDate) -> Unit,
     onAdd: (LocalDate) -> Unit,
     onToggle: (Task) -> Unit,
     onEdit: (Task) -> Unit,
@@ -383,7 +387,12 @@ private fun MonthPane(
                 }
             }
         }
-        item { CalendarGrid(month, selected, now, byDay, onSelect) }
+        item {
+            CalendarGrid(month, selected, now, byDay) { d ->
+                onSelect(d)
+                onOpenDay(d)
+            }
+        }
         item {
             SectionTitle(Fmt.relativeDay(selected, today) + if (selected != today) " · " + Fmt.dayShort(selected) else "", action = "Add") { onAdd(selected) }
         }

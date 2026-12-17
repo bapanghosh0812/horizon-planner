@@ -3,6 +3,8 @@
 package com.bapanghosh.horizonplanner.ui
 
 import android.Manifest
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -56,6 +58,7 @@ import com.bapanghosh.horizonplanner.BuildConfig
 import com.bapanghosh.horizonplanner.ai.AiClient
 import com.bapanghosh.horizonplanner.reminders.Notifier
 import com.bapanghosh.horizonplanner.reminders.Reminders
+import com.bapanghosh.horizonplanner.widget.HorizonWidgetReceiver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,11 +72,15 @@ fun SettingsScreen(vm: PlannerViewModel, onBack: () -> Unit) {
     var notifOk by remember { mutableStateOf(Notifier.canNotify(context)) }
     var exactOk by remember { mutableStateOf(Reminders.canExact(context)) }
     var confirmClear by remember { mutableStateOf(false) }
+    val widgets = remember { AppWidgetManager.getInstance(context) }
+    val provider = remember { ComponentName(context, HorizonWidgetReceiver::class.java) }
+    var placed by remember { mutableStateOf(widgets.getAppWidgetIds(provider).isNotEmpty()) }
     fun toast(text: String) = Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
 
     LifecycleResumeEffect(Unit) {
         notifOk = Notifier.canNotify(context)
         exactOk = Reminders.canExact(context)
+        placed = widgets.getAppWidgetIds(provider).isNotEmpty()
         onPauseOrDispose { }
     }
 
@@ -115,6 +122,24 @@ fun SettingsScreen(vm: PlannerViewModel, onBack: () -> Unit) {
         },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            item { Group("Widget") }
+            item {
+                val canPin = widgets.isRequestPinAppWidgetSupported
+                SettingRow(
+                    "Home screen widget",
+                    when {
+                        placed -> "On your Home screen"
+                        canPin -> "Today, this week and quick add, right on your Home screen"
+                        else -> "Touch and hold your Home screen, tap Widgets, then pick Horizon Planner"
+                    },
+                ) {
+                    if (canPin) FilledTonalButton(onClick = {
+                        if (runCatching { widgets.requestPinAppWidget(provider, null, null) }.getOrDefault(false) != true) {
+                            toast("Touch and hold your Home screen, tap Widgets, then pick Horizon Planner")
+                        }
+                    }) { Text(if (placed) "Add another" else "Add widget") }
+                }
+            }
             item { Group("Reminders") }
             item {
                 SettingRow("Notifications", if (notifOk) "On" else "Off: reminders cannot show") {

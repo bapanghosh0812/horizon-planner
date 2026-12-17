@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,6 +50,7 @@ import com.bapanghosh.horizonplanner.domain.Horizon
 import com.bapanghosh.horizonplanner.domain.Horizons
 import com.bapanghosh.horizonplanner.domain.label
 import com.bapanghosh.horizonplanner.ui.theme.HorizonTheme
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** mode: "day", "add", "month" or "year". text: words shared from another app. */
@@ -60,15 +62,35 @@ fun PopupRoot(start: PopupStart, onClose: () -> Unit, onOpenApp: () -> Unit) {
     val vm: PlannerViewModel = viewModel()
     val settings by vm.settings.collectAsStateWithLifecycle()
     HorizonTheme(settings.theme) {
-        val sheet = rememberModalBottomSheetState()
+        val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val scope = rememberCoroutineScope()
+        val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } }
         ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet) {
-            key(start) { PopupContent(vm, start, settings, onClose, onOpenApp) }
+            key(start) { PopupContent(vm, start, settings, close, onOpenApp, showTabs = true) }
         }
     }
 }
 
+/** The same sheet inside the app: a date tapped in the calendar opens its day here. */
 @Composable
-private fun PopupContent(vm: PlannerViewModel, start: PopupStart, settings: Settings, onClose: () -> Unit, onOpenApp: () -> Unit) {
+fun DaySheet(vm: PlannerViewModel, day: LocalDate, settings: Settings, onClose: () -> Unit) {
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } }
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet) {
+        key(day) { PopupContent(vm, PopupStart("day", day, null), settings, close, onOpenApp = null, showTabs = false) }
+    }
+}
+
+@Composable
+private fun PopupContent(
+    vm: PlannerViewModel,
+    start: PopupStart,
+    settings: Settings,
+    onClose: () -> Unit,
+    onOpenApp: (() -> Unit)?,
+    showTabs: Boolean,
+) {
     val tasks by vm.tasks.collectAsStateWithLifecycle()
     val now by rememberNow()
     val today = now.toLocalDate()
@@ -125,14 +147,16 @@ private fun PopupContent(vm: PlannerViewModel, start: PopupStart, settings: Sett
     }
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
-            Horizon.entries.forEachIndexed { i, h ->
-                val open = groups.getValue(h).count { !it.isDone }
-                SegmentedButton(
-                    selected = view == h,
-                    onClick = { view = h },
-                    shape = SegmentedButtonDefaults.itemShape(index = i, count = Horizon.entries.size),
-                ) { Text(if (open > 0) "${h.label} $open" else h.label) }
+        if (showTabs) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+                Horizon.entries.forEachIndexed { i, h ->
+                    val open = groups.getValue(h).count { !it.isDone }
+                    SegmentedButton(
+                        selected = view == h,
+                        onClick = { view = h },
+                        shape = SegmentedButtonDefaults.itemShape(index = i, count = Horizon.entries.size),
+                    ) { Text(if (open > 0) "${h.label} $open" else h.label) }
+                }
             }
         }
         if (view == Horizon.TODAY) {
@@ -165,12 +189,12 @@ private fun PopupContent(vm: PlannerViewModel, start: PopupStart, settings: Sett
                 "Tap Add task and write it your way.",
             )
         } else {
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
+            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 280.dp)) {
                 items(list, key = { it.id }) { t -> TaskRow(t, now, onToggle = { vm.toggle(t) }, onClick = { editing = t }) }
             }
         }
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = onOpenApp, modifier = Modifier.weight(1f)) { Text("Open app") }
+            OutlinedButton(onClick = onOpenApp ?: onClose, modifier = Modifier.weight(1f)) { Text(if (onOpenApp != null) "Open app" else "Close") }
             Button(onClick = { adding = true }, modifier = Modifier.weight(1f)) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(Modifier.width(6.dp))

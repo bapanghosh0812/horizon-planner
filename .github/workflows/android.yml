@@ -76,17 +76,12 @@ jobs:
               print(f'::error title=Build log part {n // 20 + 1}::{msg}')
           EOF
 
-      - name: Publish the app
-        if: success()
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Collect the app
         run: |
           N=${{ github.run_number }}
           mkdir -p out
           cp app/build/outputs/apk/release/app-release.apk "out/HorizonPlanner-1.0.$N.apk"
           cp app/build/outputs/bundle/release/app-release.aab "out/HorizonPlanner-1.0.$N.aab"
-          gh release create "v1.0.$N" out/* --title "Horizon Planner 1.0.$N" --latest \
-            --notes "Install the .apk on any Android 8+ phone. The .aab is for Google Play (sign it with your upload key first)."
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -96,3 +91,65 @@ jobs:
             out/
             build.log
           if-no-files-found: ignore
+
+  # Installs the APK on an emulator and walks through every main flow; screens go to the ci-screens branch.
+  emulator:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: horizon-planner
+          path: dist
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the app on Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          ram-size: 3072M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Asia/Kolkata
+          script: bash ci/smoke.sh
+
+      - name: Keep the screens
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -d smoke ] || exit 0
+          cd smoke
+          git init -q -b ci-screens
+          git add -A
+          git -c user.name="Bapan Ghosh" -c user.email="234002963+bapanghosh0812@users.noreply.github.com" \
+            commit -q -m "Emulator check of ${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screens
+
+  release:
+    needs: [build, emulator]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: horizon-planner
+          path: dist
+
+      - name: Publish the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=${{ github.run_number }}
+          gh release create "v1.0.$N" dist/out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Horizon Planner 1.0.$N" --latest \
+            --notes "Tested on an Android 14 emulator before release. Install the .apk on any Android 8+ phone. The .aab is for Google Play (sign it with your upload key first)."
