@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Three horizons: today, this month, this year -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M37,35h22a5,5 0,0 1,0 10h-22a5,5 0,0 1,0 -10z" />
+    <path android:fillColor="#FFF3D350" android:pathData="M37,49h30a5,5 0,0 1,0 10h-30a5,5 0,0 1,0 -10z" />
+    <path android:fillColor="#FFFFBFDC" android:pathData="M37,63h36a5,5 0,0 1,0 10h-36a5,5 0,0 1,0 -10z" />
+</vector>
