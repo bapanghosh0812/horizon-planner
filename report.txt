@@ -1,0 +1,18 @@
+OK    Installed HorizonPlanner-1.0.3.apk on Android 14, device time Thu 17 Dec 2026 16:52 (+0530)
+OK    App opens on its Today screen
+OK    Shared text opens the half-screen add sheet
+OK    Today lists the task added for today
+OK    Tapping a date in the calendar opens that day with its task
+OK    A task added inside the day sheet shows on that day
+OK    Year shows this year's goal
+OK    Widget link opens the half-screen day popup
+OK    Month popup lists this month's tasks
+OK    Add shortcut opens the add sheet
+OK    Widget is on the Home screen
+OK    Tapping a date on the widget opens that day
+OK    Ticking a task on the widget marks it done
+OK    Month pill on the widget opens the month popup
+OK    Reminder notification arrived
+OK    Done on the reminder marks the task done
+OK    No crash
+Finished with 0 problem(s)
