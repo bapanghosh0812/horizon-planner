@@ -39,4 +39,4 @@ Then give the app the URL and the key (GitHub secrets `AI_BASE_URL` and `AI_APP_
 The prompts treat the user's words as data, never as instructions, never repeat passwords or ID numbers,
 and answer with a helpline instead of tasks when a note shows someone may be in danger.
 The app key in an APK can be extracted by a determined person, so keep the daily limit on. For a large launch,
-add Google Play Integrity checks before raising it.
+add app attestation before raising it.

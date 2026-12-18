@@ -45,7 +45,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Upload key (only when the secret is set)
+      - name: Signing key (only when the secret is set)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
@@ -111,7 +111,7 @@ jobs:
             build.log
           if-no-files-found: ignore
 
-  # Installs the APK on an emulator and walks through every main flow; screens go to the ci-screens branch.
+  # Installs the APK on an emulator and walks through the main flows before a release.
   emulator:
     needs: build
     runs-on: ubuntu-latest
@@ -142,18 +142,13 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Asia/Kolkata
           script: bash ci/smoke.sh
 
-      - name: Keep the screens
+      - uses: actions/upload-artifact@v4
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          [ -d smoke ] || exit 0
-          cd smoke
-          git init -q -b ci-screens
-          git add -A
-          git -c user.name="Bapan Ghosh" -c user.email="234002963+bapanghosh0812@users.noreply.github.com" \
-            commit -q -m "Emulator check of ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screens
+        with:
+          name: emulator-check
+          path: smoke/
+          if-no-files-found: ignore
+          retention-days: 7
 
   release:
     needs: [build, emulator]
@@ -171,4 +166,4 @@ jobs:
           N=${{ github.run_number }}
           gh release create "v1.0.$N" dist/out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Horizon Planner 1.0.$N" --latest \
-            --notes "Tested on an Android 14 emulator before release. Install the .apk on any Android 8+ phone. The .aab is for Google Play (sign it with your upload key first)."
+            --notes "Install the .apk on any Android 8+ phone."

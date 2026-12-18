@@ -22,7 +22,7 @@ and the app works out the date, the time, the goal and how urgent it is.
 
 Every push to `main` is tested and built on GitHub Actions. The newest build is on the
 [Releases page](../../releases): install the `.apk` on any Android 8.0+ phone (allow "install unknown apps" once).
-The `.aab` file is for Google Play.
+
 
 ## Project layout
 
@@ -65,7 +65,3 @@ AI is optional; without it the offline helper still reads dates and times. To tu
 The workflow then puts the AI server from `backend/` live on Cloudflare, gives its address to the app, and builds an APK
 with AI on. Each AI request costs a little on your Claude API bill; the server allows each phone 40 requests a day
 (change `DAILY_LIMIT` in `backend/wrangler.toml`). To deploy by hand instead, see [backend/README.md](backend/README.md).
-
-## Publish on Google Play
-
-See [PLAY_STORE.md](PLAY_STORE.md) for the full checklist, store listing text and the privacy policy.
