@@ -38,7 +38,17 @@ dump() {
   done
   return 1
 }
-xy() { dump && python3 ci/find.py "$OUT/ui.xml" "$1"; }
+xy() {
+  dump || return 1
+  # A slow emulator sometimes shows "System UI isn't responding": wait it out and look again.
+  if python3 ci/find.py "$OUT/ui.xml" "isn.t responding" > /dev/null; then
+    local w
+    w=$(python3 ci/find.py "$OUT/ui.xml" "^Wait$") && adb shell input tap $w
+    sleep 3
+    dump || return 1
+  fi
+  python3 ci/find.py "$OUT/ui.xml" "$1"
+}
 keep_ui() { cp "$OUT/ui.xml" "$OUT/$(printf '%02d' "$STEP")-ui-$1.xml" 2> /dev/null || true; }
 tap() {
   local p i
@@ -102,6 +112,7 @@ back() {
 
 adb shell svc power stayon true > /dev/null 2>&1 || true
 until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+adb shell settings put global hide_error_dialogs 1 > /dev/null 2>&1 || true
 sleep 20
 adb shell input keyevent 82 > /dev/null 2>&1 || true
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
