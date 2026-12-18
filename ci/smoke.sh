@@ -140,15 +140,15 @@ now = dt.datetime(1970, 1, 1) + dt.timedelta(seconds=s) + off
 today = now.date()
 tomorrow = today + dt.timedelta(days=1)
 target, word = (tomorrow, "kal") if tomorrow.month == today.month else (today, "aaj")
-monday = today - dt.timedelta(days=today.weekday())
-strip = target if target <= monday + dt.timedelta(days=6) else today
+strip = target  # the widget shows today and the next 6 days
 e = lambda d: (d - dt.date(1970, 1, 1)).days
 print(f"TODAY_E={e(today)}")
 print(f"TARGET_E={e(target)}")
 print(f"WORD={word}")
 print(f"TARGET_DESC=', {target.day} {target.strftime('%B')},'")
 print(f"STRIP_DAY={strip.day}")
-print(f"STRIP_IS_TARGET={1 if strip == target else 0}")
+print("STRIP_IS_TARGET=1")
+print(f"LAST_DAY={(today + dt.timedelta(days=6)).day}")
 print(f"NOW_TEXT='{now.strftime('%a %d %b %Y %H:%M')}'")
 EOF
 )"
@@ -226,11 +226,13 @@ shot home-screen-widget
 adb shell dumpsys appwidget > "$OUT/appwidget.txt" 2>&1
 if grep -q "$PKG" "$OUT/appwidget.txt" && seen "^Today · "; then
   note "Widget is on the Home screen"
+  expect "^$LAST_DAY\$" "Widget shows all 7 days, today and the next 6"
   tap "^$STRIP_DAY\$" 3
   shot widget-date-opened
   if [ "$STRIP_IS_TARGET" = 1 ]; then
     expect "^Gym" "Tapping a date on the widget opens that day"
   fi
+
   back 2.5
   if tap "@class=CheckBox" 3; then
     sleep 2

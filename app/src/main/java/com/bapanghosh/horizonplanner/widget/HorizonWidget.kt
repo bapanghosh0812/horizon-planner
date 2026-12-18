@@ -226,27 +226,30 @@ private fun TaskLine(context: Context, task: Task, now: LocalDateTime) {
     }
 }
 
-/** This week, Monday to Sunday. Each date opens its own list. */
+/**
+ * Today and the next 6 days. Each date opens its own list.
+ * Glance keeps at most 10 children in a Row, so the gaps are padding inside each cell, not Spacers.
+ */
 @Composable
 private fun WeekStrip(context: Context, today: LocalDate, tasks: List<Task>) {
-    val monday = today.minusDays((today.dayOfWeek.value - 1).toLong())
     val letter = DateTimeFormatter.ofPattern("EEEEE", Locale.getDefault())
     Row(modifier = GlanceModifier.fillMaxWidth()) {
         for (i in 0 until 7) {
-            val d = monday.plusDays(i.toLong())
+            val d = today.plusDays(i.toLong())
             val count = tasks.count { it.scope == Scope.DAY && it.day == d.toEpochDay() && !it.isDone }
-            val isToday = d == today
+            val isToday = i == 0
             val fg: ColorProvider = if (isToday) W.onAccent else W.ink
-            Column(
-                modifier = GlanceModifier.defaultWeight().cornerRadius(12.dp).background(if (isToday) W.accent else W.cell)
-                    .padding(vertical = 4.dp).clickable(actionStartActivity(popup(context, "day", d))),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(text = d.format(letter), style = TextStyle(color = if (isToday) W.onAccent else W.soft, fontSize = 11.sp, textAlign = TextAlign.Center))
-                Text(text = "${d.dayOfMonth}", style = TextStyle(color = fg, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
-                Text(text = if (count > 0) "•".repeat(minOf(count, 3)) else " ", style = TextStyle(color = fg, fontSize = 10.sp, textAlign = TextAlign.Center))
+            Box(modifier = GlanceModifier.defaultWeight().padding(horizontal = 1.5.dp)) {
+                Column(
+                    modifier = GlanceModifier.fillMaxWidth().cornerRadius(12.dp).background(if (isToday) W.accent else W.cell)
+                        .padding(vertical = 4.dp).clickable(actionStartActivity(popup(context, "day", d))),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(text = d.format(letter), style = TextStyle(color = if (isToday) W.onAccent else W.soft, fontSize = 11.sp, textAlign = TextAlign.Center))
+                    Text(text = "${d.dayOfMonth}", style = TextStyle(color = fg, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center))
+                    Text(text = if (count > 0) "•".repeat(minOf(count, 3)) else " ", style = TextStyle(color = fg, fontSize = 10.sp, textAlign = TextAlign.Center))
+                }
             }
-            if (i < 6) Spacer(modifier = GlanceModifier.width(3.dp))
         }
     }
 }
