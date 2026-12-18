@@ -14,7 +14,18 @@ STEP=0
 log() { echo "$*" >> "$OUT/report.txt"; echo "$*"; }
 note() { log "OK    $*"; }
 warn() { echo "::warning title=Emulator::$*"; log "WARN  $*"; }
-fail() { echo "::error title=Emulator::$*"; log "FAIL  $*"; FAILS=$((FAILS + 1)); }
+DIAG=0
+diagnose() {
+  # Once per run: what the screen and the dump tool say, so a failure can be read from the job's notes.
+  [ "$DIAG" -eq 1 ] && return
+  DIAG=1
+  local focus out texts
+  focus=$(adb shell dumpsys window 2> /dev/null | grep -m 1 mCurrentFocus | tr -d '\r')
+  out=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1 | tr -d '\r' | tr '\n' ' ')
+  texts=$(adb shell cat /sdcard/ui.xml 2> /dev/null | grep -o 'text="[^"]*"' | grep -v 'text=""' | head -n 25 | tr '\n' ' ')
+  echo "::error title=Emulator screen::focus: $focus | dump: $out | texts: $texts" | cut -c 1-3000
+}
+fail() { echo "::error title=Emulator::$*"; log "FAIL  $*"; FAILS=$((FAILS + 1)); diagnose; }
 
 shot() { STEP=$((STEP + 1)); adb exec-out screencap -p > "$OUT/$(printf '%02d' "$STEP")-$1.png"; }
 dump() {
@@ -90,7 +101,11 @@ back() {
 }
 
 adb shell svc power stayon true > /dev/null 2>&1 || true
+until [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; do sleep 2; done
+sleep 20
 adb shell input keyevent 82 > /dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS > /dev/null 2>&1 || true
+adb shell input keyevent 3 > /dev/null 2>&1 || true
 
 APK=$(find dist -name '*.apk' | head -n 1)
 if [ -z "$APK" ]; then
