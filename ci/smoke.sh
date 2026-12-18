@@ -190,10 +190,12 @@ tap "^Settings$"
 shot settings
 if tap "^Add widget$" 3; then
   shot pin-request
+  if seen "(?i)couldn.t add widget|problem loading"; then fail "The widget preview does not load in the add dialog"; fi
+  expect "^3 left$" "Widget preview shows in the add dialog"
   tap "(?i)^(add to home screen|add automatically|add)$" 3
 fi
 adb shell input keyevent 3
-sleep 5
+for i in 1 2 3 4 5 6; do seen "^Today · " && break; sleep 2; done
 shot home-screen-widget
 adb shell dumpsys appwidget > "$OUT/appwidget.txt" 2>&1
 if grep -q "$PKG" "$OUT/appwidget.txt" && seen "^Today · "; then
@@ -251,7 +253,12 @@ open_app
 if seen "^Back$"; then tap "^Back$"; fi
 shot dark-today
 adb shell input keyevent 3
-sleep 4
+sleep 3
+for i in 1 2 3; do
+  seen "^Today · " && break
+  adb shell input swipe 900 1200 150 1200 250
+  sleep 2
+done
 shot dark-home
 adb shell cmd uimode night no > /dev/null 2>&1
 

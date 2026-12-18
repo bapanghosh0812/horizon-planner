@@ -458,11 +458,23 @@ private fun MonthCards(tasks: List<Task>, year: Int, today: LocalDate, onOpenMon
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.SpaceBetween) {
                             Text(Fmt.monthName(ym).take(3), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                            Text(if (inside.isEmpty()) "—" else "$open open", style = MaterialTheme.typography.bodySmall)
-                            LinearProgressIndicator(
-                                progress = { if (inside.isEmpty()) 0f else inside.count { it.isDone } / inside.size.toFloat() },
-                                modifier = Modifier.fillMaxWidth().height(4.dp),
+                            Text(
+                                when {
+                                    inside.isEmpty() -> "Free"
+                                    open == 0 -> "All done"
+                                    else -> "$open open"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
                             )
+                            if (inside.isNotEmpty()) {
+                                LinearProgressIndicator(
+                                    progress = { inside.count { it.isDone } / inside.size.toFloat() },
+                                    modifier = Modifier.fillMaxWidth().height(4.dp),
+                                    drawStopIndicator = {},
+                                )
+                            } else {
+                                Spacer(Modifier.height(4.dp))
+                            }
                         }
                     }
                 }

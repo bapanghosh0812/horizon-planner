@@ -2,7 +2,12 @@
 
 A Cloudflare Worker that sits between the app and the Claude API. The Claude API key lives only here.
 
-## Deploy (about 10 minutes)
+## Deploy
+
+**Easiest:** add the four GitHub secrets listed in the main README; every run of the workflow deploys this server and
+builds the app with its address. Nothing to install.
+
+**By hand** (about 10 minutes):
 
 You need Node.js 18+, a free Cloudflare account and a Claude API key from https://console.anthropic.com.
 

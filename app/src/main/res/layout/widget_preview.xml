@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the widget picker shows on Android 12 and later. -->
+<!-- What the widget picker and the "Add widget" dialog show. Home-screen widgets allow only
+     FrameLayout, LinearLayout, TextView and a few other views here: no plain View. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -7,49 +8,139 @@
     android:orientation="vertical"
     android:padding="14dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Today"
-        android:textColor="#FF4A5470"
-        android:textSize="12sp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="3 left"
-        android:textColor="#FF111B33"
-        android:textSize="20sp"
-        android:textStyle="bold" />
-
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="○  Gym · 6:00 PM"
-        android:textColor="#FF111B33"
-        android:textSize="14sp" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="○  Call mummy · 7:00 PM"
-        android:textColor="#FF111B33"
-        android:textSize="14sp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:text="○  Pay electricity bill"
-        android:textColor="#FF111B33"
-        android:textSize="14sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Today · Thu, 17 Dec"
+                android:textColor="@color/w_soft"
+                android:textSize="12sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="3 left"
+                android:textColor="@color/w_ink"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/widget_preview_add"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="@color/w_on_accent"
+            android:textSize="22sp" />
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_preview_cell"
+            android:gravity="center"
+            android:lineSpacingExtra="-2sp"
+            android:text="M\n14"
+            android:textColor="@color/w_ink"
+            android:textSize="12sp" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_preview_cell"
+            android:gravity="center"
+            android:lineSpacingExtra="-2sp"
+            android:text="T\n15"
+            android:textColor="@color/w_ink"
+            android:textSize="12sp" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_preview_cell"
+            android:gravity="center"
+            android:lineSpacingExtra="-2sp"
+            android:text="W\n16"
+            android:textColor="@color/w_ink"
+            android:textSize="12sp" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_preview_today"
+            android:gravity="center"
+            android:lineSpacingExtra="-2sp"
+            android:text="T\n17"
+            android:textColor="@color/w_on_accent"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/widget_preview_cell"
+            android:gravity="center"
+            android:lineSpacingExtra="-2sp"
+            android:text="F\n18"
+            android:textColor="@color/w_ink"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:maxLines="1"
+        android:text="☐  Gym · 6:00 PM"
+        android:textColor="@color/w_ink"
+        android:textSize="14sp" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:maxLines="1"
+        android:text="☐  Call mummy · 9:00 PM"
+        android:textColor="@color/w_ink"
+        android:textSize="14sp" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:maxLines="1"
+        android:text="☐  Pay electricity bill"
+        android:textColor="@color/w_ink"
+        android:textSize="14sp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <TextView
@@ -59,21 +150,18 @@
             android:background="@drawable/widget_preview_month"
             android:gravity="center"
             android:text="Month · 5"
-            android:textColor="#FF261A00"
+            android:textColor="@color/w_on_month"
             android:textSize="13sp" />
-
-        <View
-            android:layout_width="8dp"
-            android:layout_height="1dp" />
 
         <TextView
             android:layout_width="0dp"
             android:layout_height="30dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:background="@drawable/widget_preview_year"
             android:gravity="center"
             android:text="Year · 2"
-            android:textColor="#FF3E0021"
+            android:textColor="@color/w_on_year"
             android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

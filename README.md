@@ -51,13 +51,20 @@ horizon.aiAppKey=<the APP_KEY you set on the server>
 
 ## Turn on AI
 
-AI is optional; without it the offline parser and planner still work. To turn it on:
+AI is optional; without it the offline helper still reads dates and times. To turn it on, add four secrets in GitHub
+(**Settings → Secrets and variables → Actions → New repository secret**), then run the workflow again
+(**Actions → Build Android app → Run workflow**). It works from a phone browser too.
 
-1. Deploy the server in `backend/` (see [backend/README.md](backend/README.md)). You need a Claude API key from console.anthropic.com and a free Cloudflare account.
-2. In GitHub: **Settings → Secrets and variables → Actions**, add `AI_BASE_URL` (the worker URL) and `AI_APP_KEY` (the same random key you gave the server).
-3. Run the workflow again (Actions → Build Android app → Run workflow). The new build has AI on.
+| Secret | Where to get it |
+|---|---|
+| `ANTHROPIC_API_KEY` | console.anthropic.com → API keys (add a little credit first) |
+| `CLOUDFLARE_API_TOKEN` | dash.cloudflare.com (free account) → My Profile → API Tokens → Create token → template **Edit Cloudflare Workers** |
+| `CLOUDFLARE_ACCOUNT_ID` | dash.cloudflare.com → Workers & Pages: the Account ID on the right. Open Workers & Pages once so the account gets its workers.dev address |
+| `AI_APP_KEY` | Any long random text you make up (for example a UUID from uuidgenerator.net). The app and the server share it |
 
-Each AI request costs a little on your Claude API bill. The server limits each phone to 40 requests a day (change `DAILY_LIMIT`).
+The workflow then puts the AI server from `backend/` live on Cloudflare, gives its address to the app, and builds an APK
+with AI on. Each AI request costs a little on your Claude API bill; the server allows each phone 40 requests a day
+(change `DAILY_LIMIT` in `backend/wrangler.toml`). To deploy by hand instead, see [backend/README.md](backend/README.md).
 
 ## Publish on Google Play
 

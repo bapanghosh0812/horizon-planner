@@ -55,7 +55,7 @@ Write tasks the way you speak — "gym kal 6 baje", "is mahine passport renew", 
 
 **Category:** Productivity · **Tags:** planner, to-do, reminders, calendar, goals
 
-**Graphics you need:** icon 512×512 PNG, feature graphic 1024×500, at least 2 phone screenshots (take them from the app: Today, Month calendar, widget, quick add).
+**Graphics:** ready in the `store/` folder: `icon-512.png`, `feature-graphic-1024x500.png` and phone screenshots (1080×1920) taken from the app on an Android 14 emulator.
 
 ## 5. App content forms
 

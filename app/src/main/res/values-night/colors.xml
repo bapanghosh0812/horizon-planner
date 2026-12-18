@@ -1,3 +1,13 @@
 <resources>
     <color name="bg">#FF0E1530</color>
+    <color name="w_bg">#FF111A3A</color>
+    <color name="w_cell">#FF1C2750</color>
+    <color name="w_ink">#FFE6EBFA</color>
+    <color name="w_soft">#FFB3BDD6</color>
+    <color name="w_accent">#FFADC7FF</color>
+    <color name="w_on_accent">#FF0F1E4D</color>
+    <color name="w_month">#FF594500</color>
+    <color name="w_on_month">#FFFFE08A</color>
+    <color name="w_year">#FF7D2750</color>
+    <color name="w_on_year">#FFFFD8E6</color>
 </resources>

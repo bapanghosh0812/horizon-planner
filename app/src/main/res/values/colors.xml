@@ -1,4 +1,15 @@
 <resources>
     <color name="bg">#FFF4F6FE</color>
     <color name="brand">#FF1B3D9C</color>
+    <!-- The widget's colors, for its picker preview and loading view (the live widget sets the same in code). -->
+    <color name="w_bg">#FFF4F6FE</color>
+    <color name="w_cell">#FFFFFFFF</color>
+    <color name="w_ink">#FF111B33</color>
+    <color name="w_soft">#FF4A5470</color>
+    <color name="w_accent">#FF1B3D9C</color>
+    <color name="w_on_accent">#FFFFFFFF</color>
+    <color name="w_month">#FFFFE08A</color>
+    <color name="w_on_month">#FF261A00</color>
+    <color name="w_year">#FFFFD8E6</color>
+    <color name="w_on_year">#FF3E0021</color>
 </resources>
